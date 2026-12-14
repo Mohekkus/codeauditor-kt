@@ -1,0 +1,5 @@
+.git
+.code-audit-results
+**/build
+**/.gradle
+**/.idea
