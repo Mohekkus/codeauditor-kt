@@ -1,5 +1,5 @@
 # Initial review profile: focus on structural complexity, not style policing.
-# Detekt's default rules remain enabled through --build-upon-default-config.
+# Default Detekt rules remain enabled through --build-upon-default-config.
 complexity:
   ComplexMethod:
     active: true

@@ -1,7 +1,8 @@
 # Reusable static-analysis toolbox for Kotlin and mixed-language repositories.
-# Versions are pinned where the upstream release is stable and identifiable.
 FROM eclipse-temurin:21-jre-jammy
 
+ARG SEMGREP_VERSION=1.189.0
+ARG PYYAML_VERSION=6.0.4
 ARG DETEKT_VERSION=1.23.8
 ARG TRIVY_VERSION=0.77.0
 ARG GITLEAKS_VERSION=8.30.1
@@ -15,12 +16,16 @@ RUN apt-get update \
       bash ca-certificates curl git jq python3 python3-venv unzip \
  && rm -rf /var/lib/apt/lists/*
 
-# Semgrep Community Edition (local CLI).
+# Semgrep Community Edition.
 RUN python3 -m venv /opt/semgrep \
  && /opt/semgrep/bin/pip install --no-cache-dir --upgrade pip \
- && /opt/semgrep/bin/pip install --no-cache-dir semgrep
+ && /opt/semgrep/bin/pip install --no-cache-dir "semgrep==${SEMGREP_VERSION}"
 
-# Detekt stable 1.x CLI. Kept separate from the project's Gradle configuration.
+# Python runtime for profile parsing and report normalization.
+RUN python3 -m venv /opt/audit-venv \
+ && /opt/audit-venv/bin/pip install --no-cache-dir "PyYAML==${PYYAML_VERSION}"
+
+# Detekt stable 1.x CLI. It is independent of the scanned project's Gradle setup.
 RUN curl -fsSL \
       "https://github.com/detekt/detekt/releases/download/v${DETEKT_VERSION}/detekt-cli-${DETEKT_VERSION}.zip" \
       -o /tmp/detekt.zip \
@@ -50,8 +55,12 @@ RUN set -eux; \
     rm -f "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks_checksums.txt /tmp/gitleaks
 
 COPY detekt.yml /opt/audit/detekt.yml
+COPY audit.py /opt/audit/audit.py
+COPY test_audit.py /opt/audit/test_audit.py
 COPY audit.sh /usr/local/bin/audit
 RUN chmod 0755 /usr/local/bin/audit \
+ && /opt/audit-venv/bin/python -m py_compile /opt/audit/audit.py /opt/audit/test_audit.py \
+ && (cd /opt/audit && /opt/audit-venv/bin/python -m unittest -v test_audit) \
  && semgrep --version \
  && detekt --version \
  && trivy --version \

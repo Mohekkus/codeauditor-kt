@@ -1,0 +1,43 @@
+# Copy this file to the target project's repository root as .codeauditor.yml.
+version: 1
+
+scanners:
+  semgrep:
+    enabled: true
+    config: p/default
+    exclude: []
+
+  detekt:
+    enabled: true
+    thresholds:
+      LongMethod: 80
+      ComplexMethod: 20
+      LargeClass: 600
+      NestedBlockDepth: 5
+      LongParameterList: 8
+      TooManyFunctions: 20
+
+  gitleaks:
+    enabled: true
+    redact: 100
+
+  trivy:
+    enabled: true
+    scanners:
+      - vuln
+      - misconfig
+      - license
+
+# Gitignore-style declarations. Each line is:
+#   scanner/rule-id path-glob
+# Wildcards are accepted in either field. Later matching declarations win.
+# Prefix a declaration with ! to re-include a matching finding.
+ignore: []
+
+# Add declarations as quoted list entries. Last matching declaration wins.
+# Prefix with ! to re-include a finding matched by an earlier declaration.
+# Example:
+# ignore:
+#   - "detekt/LongMethod src/main/**/legacy/**"
+#   - "semgrep/java.lang.security.audit.rule-id **"
+#   - "!detekt/LongMethod src/main/important/**"
