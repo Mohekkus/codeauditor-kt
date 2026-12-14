@@ -1,4 +1,4 @@
-# One-shot static-analysis toolbox for Schepad / Kotlin + Spring Boot.
+# Reusable static-analysis toolbox for Kotlin and mixed-language repositories.
 # Versions are pinned where the upstream release is stable and identifiable.
 FROM eclipse-temurin:21-jre-jammy
 
