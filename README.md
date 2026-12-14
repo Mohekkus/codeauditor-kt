@@ -11,15 +11,17 @@ The container does not run the application, Gradle tests, migrations, or Docker 
 
 ## Windows PowerShell quick start
 
-1. Extract this folder somewhere convenient.
-2. Open PowerShell in the extracted `schepad-code-audit-docker` folder.
+1. Clone or download this repository.
+2. Open PowerShell in the repository folder.
 3. Run:
 
 ```powershell
 .\run-audit.ps1 -RepoPath "C:\Users\USER\IdeaProjects\schepad-app"
 ```
 
-The first run builds the image. Later runs reuse it. To rebuild after changing tool versions or the Dockerfile:
+The launcher checks/builds the image from the current repository source on **every invocation**. Docker's layer cache reuses unchanged layers and rebuilds layers when `Dockerfile`, `audit.sh`, or `detekt.yml` changes. This prevents an old local image from continuing to run outdated scanner commands.
+
+To force a complete rebuild without using cached layers and pull a fresh base image:
 
 ```powershell
 .\run-audit.ps1 -RepoPath "C:\Users\USER\IdeaProjects\schepad-app" -Rebuild
@@ -69,7 +71,7 @@ The cache is kept outside the repository under `%LOCALAPPDATA%\SchepadCodeAudit\
 Build once from this folder:
 
 ```powershell
-docker build --pull -t schepad-code-audit:local .
+docker build -t schepad-code-audit:local .
 ```
 
 Then run against a repository:
