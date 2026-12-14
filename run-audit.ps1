@@ -19,7 +19,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $resolvedRepo "build.gradle.kts")) -
 
 $imageName = "codeauditor-kt:local"
 $reportPath = Join-Path $resolvedRepo ".code-audit-results"
-$cachePath = Join-Path $env:LOCALAPPDATA "SchepadCodeAudit\cache"
+$cachePath = Join-Path $env:LOCALAPPDATA "CodeAuditorKT\cache"
 New-Item -ItemType Directory -Force -Path $reportPath, $cachePath | Out-Null
 
 # PowerShell 7.3+ can promote native non-zero exit codes to PowerShell errors.
