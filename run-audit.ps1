@@ -30,20 +30,19 @@ if (Test-Path variable:PSNativeCommandUseErrorActionPreference) {
 
 Push-Location $PSScriptRoot
 try {
-    # `docker image inspect` writes an error to stderr when the image is absent.
-    # `image ls --quiet` returns an empty result instead, which is normal on first run.
-    $imageIds = @(docker image ls --quiet $imageName 2>$null)
-    $dockerExitCode = $LASTEXITCODE
-    if ($dockerExitCode -ne 0) {
-        throw "Could not query Docker images. Confirm that Docker is installed and its engine is running."
+    # Always ask Docker to build from the current audit-tool source. BuildKit/layer
+    # caching makes unchanged builds cheap and rebuilds layers affected by changed
+    # Dockerfile, audit.sh, or detekt.yml. This prevents stale scanner scripts from
+    # remaining inside an already-existing local image.
+    $buildArgs = @("build", "-t", $imageName)
+    if ($Rebuild) {
+        # Explicit full refresh: bypass build cache and pull the latest base image.
+        $buildArgs += @("--no-cache", "--pull")
     }
 
-    $imageExists = $imageIds.Count -gt 0
-    if (-not $imageExists -or $Rebuild) {
-        Write-Host "Building $imageName ..."
-        docker build --pull -t $imageName .
-        if ($LASTEXITCODE -ne 0) { throw "Docker image build failed." }
-    }
+    Write-Host "Checking/building $imageName from the current tool source ..."
+    docker @buildArgs .
+    if ($LASTEXITCODE -ne 0) { throw "Docker image build failed." }
 
     Write-Host "Scanning: $resolvedRepo"
     Write-Host "Reports:  $reportPath"
