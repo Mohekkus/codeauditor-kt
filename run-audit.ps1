@@ -17,7 +17,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $resolvedRepo "build.gradle.kts")) -
     Write-Warning "The selected folder does not look like a Gradle Kotlin project: $resolvedRepo"
 }
 
-$imageName = "schepad-code-audit:local"
+$imageName = "codeauditor-kt:local"
 $reportPath = Join-Path $resolvedRepo ".code-audit-results"
 $cachePath = Join-Path $env:LOCALAPPDATA "SchepadCodeAudit\cache"
 New-Item -ItemType Directory -Force -Path $reportPath, $cachePath | Out-Null
