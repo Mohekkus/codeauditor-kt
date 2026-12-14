@@ -16,7 +16,7 @@ The container does not run the application, Gradle tests, migrations, or Docker 
 3. Run:
 
 ```powershell
-.\run-audit.ps1 -RepoPath "C:\Users\USER\IdeaProjects\schepad-app"
+.\run-audit.ps1 -RepoPath "C:\path\to\your\kotlin-project"
 ```
 
 The launcher checks/builds the image from the current repository source on **every invocation**. Docker's layer cache reuses unchanged layers and rebuilds layers when `Dockerfile`, `audit.sh`, or `detekt.yml` changes. This prevents an old local image from continuing to run outdated scanner commands.
@@ -24,16 +24,16 @@ The launcher checks/builds the image from the current repository source on **eve
 To force a complete rebuild without using cached layers and pull a fresh base image:
 
 ```powershell
-.\run-audit.ps1 -RepoPath "C:\Users\USER\IdeaProjects\schepad-app" -Rebuild
+.\run-audit.ps1 -RepoPath "C:\path\to\your\kotlin-project" -Rebuild
 ```
 
 To run one scanner only:
 
 ```powershell
-.\run-audit.ps1 -RepoPath "C:\Users\USER\IdeaProjects\schepad-app" -Scan detekt
-.\run-audit.ps1 -RepoPath "C:\Users\USER\IdeaProjects\schepad-app" -Scan semgrep
-.\run-audit.ps1 -RepoPath "C:\Users\USER\IdeaProjects\schepad-app" -Scan secrets
-.\run-audit.ps1 -RepoPath "C:\Users\USER\IdeaProjects\schepad-app" -Scan dependencies
+.\run-audit.ps1 -RepoPath "C:\path\to\your\kotlin-project" -Scan detekt
+.\run-audit.ps1 -RepoPath "C:\path\to\your\kotlin-project" -Scan semgrep
+.\run-audit.ps1 -RepoPath "C:\path\to\your\kotlin-project" -Scan secrets
+.\run-audit.ps1 -RepoPath "C:\path\to\your\kotlin-project" -Scan dependencies
 ```
 
 The target can be any repository. Detekt analyzes Kotlin files; Semgrep, Gitleaks, and Trivy also inspect supported files in mixed-language repositories.
@@ -78,8 +78,8 @@ Then run against a repository:
 
 ```powershell
 docker run --rm --init `
-  --mount "type=bind,source=C:\Users\USER\IdeaProjects\schepad-app,target=/workspace,readonly" `
-  --mount "type=bind,source=C:\Users\USER\IdeaProjects\schepad-app\.code-audit-results,target=/reports" `
+  --mount "type=bind,source=C:\path\to\your\kotlin-project,target=/workspace,readonly" `
+  --mount "type=bind,source=C:\path\to\your\kotlin-project\.code-audit-results,target=/reports" `
   codeauditor-kt:local all
 ```
 
