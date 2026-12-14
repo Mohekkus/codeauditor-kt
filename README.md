@@ -1,4 +1,4 @@
-# Schepad Code Audit Container
+# Code Auditor for Kotlin
 
 A single Docker image containing:
 
@@ -36,7 +36,7 @@ To run one scanner only:
 .\run-audit.ps1 -RepoPath "C:\Users\USER\IdeaProjects\schepad-app" -Scan dependencies
 ```
 
-The `RepoPath` can point to any Gradle/Kotlin repository, including Flown if needed.
+The target can be any repository. Detekt analyzes Kotlin files; Semgrep, Gitleaks, and Trivy also inspect supported files in mixed-language repositories.
 
 ## Output
 
@@ -53,7 +53,7 @@ Reports are written to `<repo>/.code-audit-results/`:
 | `summary.txt` | Raw scanner exit codes |
 | `logs/` | Full logs for each scanner |
 
-The cache is kept outside the repository under `%LOCALAPPDATA%\SchepadCodeAudit\cache`.
+The cache is kept outside the repository under `%LOCALAPPDATA%\CodeAuditorKT\cache`.
 
 ## Safety / behavior
 
@@ -71,7 +71,7 @@ The cache is kept outside the repository under `%LOCALAPPDATA%\SchepadCodeAudit\
 Build once from this folder:
 
 ```powershell
-docker build -t schepad-code-audit:local .
+docker build -t codeauditor-kt:local .
 ```
 
 Then run against a repository:
@@ -80,7 +80,7 @@ Then run against a repository:
 docker run --rm --init `
   --mount "type=bind,source=C:\Users\USER\IdeaProjects\schepad-app,target=/workspace,readonly" `
   --mount "type=bind,source=C:\Users\USER\IdeaProjects\schepad-app\.code-audit-results,target=/reports" `
-  schepad-code-audit:local all
+  codeauditor-kt:local all
 ```
 
 Create the `.code-audit-results` folder before using the manual command.
